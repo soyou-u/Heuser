@@ -1,4 +1,4 @@
-/**
+ /**
  * Capybara Virtual Pet — Core Logic Implementation
  * Features:
  * - Pixel Operator typography everywhere
