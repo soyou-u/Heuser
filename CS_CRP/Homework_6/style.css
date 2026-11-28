@@ -1,0 +1,1382 @@
+/* ==========================================================================
+   Capybara Virtual Pet Stylesheet
+   Typography: Pixel Operator everywhere (sizes in multiples of 16px)
+   Visual System: Pure SVG/CSS, organic vines, yellow roses, moth orchids,
+   fallen autumn leaves, frill dialogue, and bug-free modals.
+   ========================================================================== */
+
+/* ---------------- 1. Typography & @font-face ---------------- */
+@font-face {
+  font-family: 'Pixel Operator';
+  src: local('Pixel Operator'), local('PixelOperator'),
+       url('PixelOperator.woff2') format('woff2'),
+       url('PixelOperator.woff') format('woff'),
+       url('PixelOperator.ttf') format('truetype'),
+       url('https://cdn.jsdelivr.net/gh/ericoporto/pixel-utf8-fonts@main/pixeloperator/PixelOperator.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pixel Operator';
+  src: local('Pixel Operator Bold'), local('PixelOperator-Bold'),
+       url('PixelOperator-Bold.woff2') format('woff2'),
+       url('PixelOperator-Bold.woff') format('woff'),
+       url('PixelOperator-Bold.ttf') format('truetype'),
+       url('https://cdn.jsdelivr.net/gh/ericoporto/pixel-utf8-fonts@main/pixeloperator/PixelOperator-Bold.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Color Property Registrations for Smooth CSS Transitions */
+@property --bg-warm-centre {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #FFFFFF;
+}
+
+@property --bg-mid {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #FFFFFF;
+}
+
+:root {
+  --primary-font: 'Pixel Operator', 'Courier New', monospace;
+
+  /* Color Palette */
+  --bg-warm-centre: #FFFFFF;
+  --bg-mid: #FFFFFF;
+  --bg-edge-fade: #FFFFFF;
+  --golden-sun: #FFD700;
+  --cabbage-sandwich-bread: #F5E6C0;
+  --typography-dark: #2D1A02;
+  --typography-stroke: #3E2600;
+
+  --viewport-scale: 0.82;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  font-family: var(--primary-font);
+  font-size: 16px;
+  font-weight: normal;
+  background-color: #2b1f16;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 16px;
+  overflow-x: hidden;
+  image-rendering: pixelated;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+button, input, select, textarea, svg text {
+  font-family: var(--primary-font);
+  font-size: 16px;
+  image-rendering: pixelated;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+/* ---------------- 2. Container & Radial Warm Vignette ---------------- */
+#game-container {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  height: 640px;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 4px #FFFFFF;
+  display: flex;
+  flex-direction: column;
+
+  /* Radial gradient: warm centre bleeding outward */
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 55%,
+    var(--bg-warm-centre) 0%,
+    var(--bg-mid) 45%,
+    #FFFFFF 100%
+  );
+  transition: --bg-warm-centre 2s ease, --bg-mid 2s ease, background 2s ease;
+}
+
+/* Bonding-driven radial color shifts & zoom scale */
+.scene-bond-0   { --bg-warm-centre: #FFFFFF; --bg-mid: #FFFFFF; --viewport-scale: 0.82; }
+.scene-bond-25  { --bg-warm-centre: #FFFDE7; --bg-mid: #FFFFFF; --viewport-scale: 0.86; }
+.scene-bond-30  { --bg-warm-centre: #FFFDE7; --bg-mid: #FFFFFF; --viewport-scale: 0.88; }
+.scene-bond-40  { --bg-warm-centre: #FFF9C4; --bg-mid: #FFFDE7; --viewport-scale: 0.91; }
+.scene-bond-50  { --bg-warm-centre: #FFF9C4; --bg-mid: #FFFDE7; --viewport-scale: 0.94; }
+.scene-bond-55  { --bg-warm-centre: #FFF59D; --bg-mid: #FFF9C4; --viewport-scale: 0.96; }
+.scene-bond-60  { --bg-warm-centre: #FFEE58; --bg-mid: #FFF9C4; --viewport-scale: 0.98; }
+.scene-bond-75  { --bg-warm-centre: #FFE566; --bg-mid: #FFF176; --viewport-scale: 1.0; }
+.scene-bond-100 { --bg-warm-centre: #FFD54F; --bg-mid: #FFE566; --viewport-scale: 1.06; }
+
+/* Scene World Wrapper (Fades during Goodbye without blurring modals) */
+.scene-world {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: opacity 1s ease, filter 1s ease;
+}
+
+.scene-world.goodbye-fading {
+  animation: gentleFadeOut 3s ease-out forwards;
+}
+
+@keyframes gentleFadeOut {
+  0%   { opacity: 1; filter: brightness(1); }
+  60%  { opacity: 0.7; filter: brightness(1.1) saturate(0.8); }
+  100% { opacity: 0.15; filter: brightness(1.2) saturate(0.3) blur(2px); }
+}
+
+/* ---------------- 3. Top Bar & Stats Panel ---------------- */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 2px solid rgba(255, 215, 0, 0.45);
+  z-index: 25;
+}
+
+.stats-panel {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+}
+
+.stat-card {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.75);
+  padding: 6px 12px;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(255, 215, 0, 0.35);
+}
+
+.stat-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.stat-name {
+  color: #3E2600;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+}
+
+.stat-num {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+  font-weight: bold;
+  color: #3E2600;
+}
+
+.progress-bar-bg {
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  border-radius: 10px;
+  height: 10px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+}
+
+.happiness-fill {
+  background: linear-gradient(to right, #FFD54F, #FF8C00);
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 0 6px rgba(255, 180, 0, 0.6);
+}
+
+.bonding-fill {
+  background: linear-gradient(to right, #A5D6A7, #43A047);
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 1.5s ease;
+  box-shadow: 0 0 6px rgba(76, 175, 80, 0.5);
+}
+
+.scene-bond-75 .bonding-fill {
+  background: linear-gradient(to right, #FFE066, #FFB300);
+}
+
+.scene-bond-100 .bonding-fill {
+  background: linear-gradient(to right, #FFD700, #FF8C00);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wave-sign-wrapper {
+  display: inline-flex;
+}
+
+.wave-sign-btn {
+  background: #FFD700;
+  color: #3E2600;
+  border: 2px solid #E6A800;
+  border-radius: 16px;
+  padding: 6px 14px;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px #FFFFFF, 0 3px 0 #B37D00;
+  transition: transform 0.1s, box-shadow 0.1s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  text-shadow: none !important;
+}
+
+.wave-sign-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px #FFFFFF, 0 5px 0 #B37D00;
+}
+
+.wave-sign-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 2px #FFFFFF, 0 1px 0 #B37D00;
+}
+
+.wave-sign-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 2px 0 #B37D00;
+}
+
+.wave-icon {
+  flex-shrink: 0;
+  color: #3E2600;
+}
+
+/* ---------------- 4. Viewport & Camera Zoom ---------------- */
+.viewport {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  transform-origin: center 60%;
+  transition: transform 2.5s ease;
+  transform: scale(var(--viewport-scale, 0.82));
+}
+
+.environment {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------------- 5. Decorative Sky Elements ---------------- */
+.sun-or-hotspring {
+  position: absolute;
+  top: 6%;
+  right: 8%;
+  width: 68px;
+  height: 68px;
+  opacity: 0;
+  transition: opacity 1.8s ease, transform 1.8s ease;
+  transform: scale(0.5);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.scene-bond-25  .sun-or-hotspring,
+.scene-bond-30  .sun-or-hotspring,
+.scene-bond-40  .sun-or-hotspring,
+.scene-bond-50  .sun-or-hotspring,
+.scene-bond-55  .sun-or-hotspring,
+.scene-bond-60  .sun-or-hotspring,
+.scene-bond-75  .sun-or-hotspring,
+.scene-bond-100 .sun-or-hotspring {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.sun-or-hotspring::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  background: radial-gradient(circle, #FFE566 40%, #FFD700 100%);
+  border-radius: 50%;
+  box-shadow: 0 0 20px 8px rgba(255, 215, 0, 0.4);
+}
+
+.sun-or-hotspring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+    #FFD700 0deg 10deg,
+    transparent 10deg 45deg
+  );
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 40%, black 42%);
+  -webkit-mask: radial-gradient(circle, transparent 40%, black 42%);
+  animation: sun-spin 18s linear infinite;
+}
+
+@keyframes sun-spin {
+  to { transform: rotate(360deg); }
+}
+
+.cloud {
+  position: absolute;
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity 2s ease, transform 2s ease;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.scene-bond-30  .cloud,
+.scene-bond-40  .cloud,
+.scene-bond-50  .cloud,
+.scene-bond-55  .cloud,
+.scene-bond-60  .cloud,
+.scene-bond-75  .cloud,
+.scene-bond-100 .cloud {
+  opacity: 0.9;
+  transform: translateX(0);
+}
+
+.cloud::before,
+.cloud::after {
+  content: '';
+  position: absolute;
+  background: #F8F8F8;
+  border-radius: 50%;
+}
+
+.cloud::before {
+  width: 60px;
+  height: 36px;
+  top: 10px;
+  left: 0;
+  box-shadow: 20px 0 0 #F8F8F8, 40px 0 0 #F8F8F8;
+}
+
+.cloud::after {
+  width: 40px;
+  height: 40px;
+  top: -8px;
+  left: 10px;
+  box-shadow: 20px 2px 0 32px 0px #F8F8F8;
+}
+
+.cloud-1 {
+  top: 8%;
+  left: 6%;
+  animation: cloud-drift 24s ease-in-out infinite alternate;
+}
+
+.cloud-2 {
+  top: 14%;
+  left: 28%;
+  animation: cloud-drift 30s ease-in-out infinite alternate-reverse;
+}
+
+.cloud-3 {
+  top: 5%;
+  right: 15%;
+  animation: cloud-drift-wide 36s ease-in-out infinite alternate;
+}
+
+@keyframes cloud-drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(18px); }
+}
+
+@keyframes cloud-drift-wide {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-24px); }
+}
+
+/* ---------------- 6. Tablecloth Frills & Frill Vines ---------------- */
+.tablecloth-frills {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 155px;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+  filter: drop-shadow(0 -2px 6px rgba(255, 215, 0, 0.22));
+}
+
+.tablecloth-frills svg {
+  display: block;
+}
+
+/* Hanging Tendrils along Frill Top Edge */
+.frill-vines-layer {
+  position: absolute;
+  bottom: 125px;
+  left: 0;
+  right: 0;
+  height: 60px;
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+
+.scene-bond-40  .frill-vines-layer,
+.scene-bond-50  .frill-vines-layer,
+.scene-bond-55  .frill-vines-layer,
+.scene-bond-60  .frill-vines-layer,
+.scene-bond-75  .frill-vines-layer,
+.scene-bond-100 .frill-vines-layer {
+  opacity: 1;
+}
+
+/* Top Corner Vines */
+.top-vines-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 140px;
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.scene-bond-40  .top-vines-layer,
+.scene-bond-50  .top-vines-layer,
+.scene-bond-55  .top-vines-layer,
+.scene-bond-60  .top-vines-layer,
+.scene-bond-75  .top-vines-layer,
+.scene-bond-100 .top-vines-layer {
+  opacity: 1;
+}
+
+/* Side Foliage Vines */
+.foliage {
+  position: absolute;
+  bottom: 15%;
+  width: 110px;
+  height: 300px;
+  overflow: visible;
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: opacity 2s ease, transform 2.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.foliage-left {
+  left: 0;
+  transform-origin: bottom left;
+}
+
+.foliage-right {
+  right: 0;
+  transform-origin: bottom right;
+}
+
+.scene-bond-40  .foliage,
+.scene-bond-50  .foliage,
+.scene-bond-55  .foliage,
+.scene-bond-60  .foliage,
+.scene-bond-75  .foliage,
+.scene-bond-100 .foliage {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.vine-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
+}
+
+.swaying-vine {
+  animation: vineSway 5s ease-in-out infinite alternate;
+  transform-origin: bottom center;
+}
+
+@keyframes vineSway {
+  0%   { transform: rotate(0deg); }
+  50%  { transform: rotate(1.2deg); }
+  100% { transform: rotate(-0.8deg); }
+}
+
+/* ---------------- 7. Realistic Flowers (Yellow Roses & Moth Orchids) ---------------- */
+.rose-flower-node {
+  opacity: 0;
+  transform: scale(0);
+  transform-origin: center;
+  transition: opacity 1.5s ease, transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 2px 4px rgba(180, 100, 0, 0.25));
+}
+
+.scene-bond-55  .rose-flower-node,
+.scene-bond-60  .rose-flower-node,
+.scene-bond-75  .rose-flower-node,
+.scene-bond-100 .rose-flower-node {
+  opacity: 1;
+  transform: scale(1);
+  animation: roseGentleBreathe 4s ease-in-out infinite alternate;
+}
+
+@keyframes roseGentleBreathe {
+  0%   { transform: scale(0.96) rotate(-2deg); }
+  100% { transform: scale(1.04) rotate(2deg); }
+}
+
+/* Moth Orchids (Phalaenopsis) */
+.orchids-group {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.orchid-spray {
+  position: absolute;
+  bottom: 20%;
+  width: 130px;
+  height: 140px;
+  opacity: 0;
+  transform: scale(0.4) translateY(20px);
+  transition: opacity 2s ease, transform 2s ease;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12));
+  animation: orchidSway 4.5s ease-in-out infinite alternate;
+  transform-origin: bottom center;
+}
+
+.orchid-spray-left {
+  left: 6%;
+}
+
+.orchid-spray-center {
+  left: 38%;
+  bottom: 22%;
+  animation-delay: -1.5s;
+}
+
+.orchid-spray-right {
+  right: 8%;
+  animation-delay: -3s;
+}
+
+.scene-bond-50  .orchid-spray,
+.scene-bond-55  .orchid-spray,
+.scene-bond-60  .orchid-spray,
+.scene-bond-75  .orchid-spray,
+.scene-bond-100 .orchid-spray {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@keyframes orchidSway {
+  0%   { transform: rotate(-1.5deg) translateY(0); }
+  50%  { transform: rotate(1deg) translateY(-2px); }
+  100% { transform: rotate(-0.8deg) translateY(1px); }
+}
+
+/* ---------------- 8. Fallen Leaves Layer ---------------- */
+.fallen-leaves-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.fallen-leaf {
+  position: absolute;
+  opacity: 0;
+  transform: scale(0.3) rotate(var(--rot, 0deg));
+  transition: opacity 1.8s ease, transform 1.8s ease;
+  filter: drop-shadow(0 1px 2px rgba(60, 40, 10, 0.2));
+}
+
+.scene-bond-25  .leaf-tier-1,
+.scene-bond-30  .leaf-tier-1,
+.scene-bond-40  .leaf-tier-1,
+.scene-bond-50  .leaf-tier-1,
+.scene-bond-55  .leaf-tier-1,
+.scene-bond-60  .leaf-tier-1,
+.scene-bond-75  .leaf-tier-1,
+.scene-bond-100 .leaf-tier-1 {
+  opacity: 0.95;
+  transform: scale(1) rotate(var(--rot, 0deg));
+}
+
+.scene-bond-50  .leaf-tier-2,
+.scene-bond-55  .leaf-tier-2,
+.scene-bond-60  .leaf-tier-2,
+.scene-bond-75  .leaf-tier-2,
+.scene-bond-100 .leaf-tier-2 {
+  opacity: 0.95;
+  transform: scale(1) rotate(var(--rot, 0deg));
+}
+
+.scene-bond-75  .leaf-tier-3,
+.scene-bond-100 .leaf-tier-3 {
+  opacity: 0.95;
+  transform: scale(1) rotate(var(--rot, 0deg));
+}
+
+/* ---------------- 9. White Egret & Ground ---------------- */
+.egret {
+  position: absolute;
+  bottom: 22%;
+  right: 18%;
+  width: 40px;
+  height: 60px;
+  opacity: 0;
+  transform: translateX(30px);
+  transition: opacity 2s ease, transform 2s ease;
+  animation: egret-bob 3s ease-in-out infinite;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.scene-bond-60  .egret,
+.scene-bond-75  .egret,
+.scene-bond-100 .egret {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.egret::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  width: 22px;
+  height: 32px;
+  background: #FAFAFA;
+  border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border: 1px solid #EEEEEE;
+}
+
+.egret::after {
+  content: '';
+  position: absolute;
+  bottom: 26px;
+  left: 17px;
+  width: 7px;
+  height: 24px;
+  background: #FAFAFA;
+  border-radius: 50% 50% 0 0;
+  border-top: 3px solid #FFA000;
+}
+
+.egret-legs {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.egret-leg {
+  position: absolute;
+  bottom: -14px;
+  width: 2px;
+  height: 14px;
+  background: #DEB887;
+}
+
+.egret-leg:first-child { left: 15px; }
+.egret-leg:last-child  { left: 23px; }
+
+@keyframes egret-bob {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-4px); }
+}
+
+.grass-ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 12%;
+  background: linear-gradient(to top, rgba(129, 199, 132, 0.85) 0%, rgba(165, 214, 167, 0.4) 60%, transparent 100%);
+  clip-path: polygon(
+    0% 30%, 3% 25%, 6% 32%, 9% 20%, 12% 28%,
+    15% 24%, 18% 30%, 21% 22%, 24% 28%, 27% 18%,
+    30% 26%, 33% 20%, 36% 28%, 100% 20%, 100% 100%, 0% 100%
+  );
+  z-index: 4;
+}
+
+.water-body {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.15);
+  border-top: 2px solid rgba(255, 255, 255, 0.3);
+  z-index: 1;
+}
+
+/* ---------------- 10. Dialogue on the Frill ---------------- */
+.frill-dialogue {
+  position: absolute;
+  bottom: 22px;
+  left: 24px;
+  right: 230px;
+  max-width: 440px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  z-index: 15;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: bottom left;
+  transform: scale(calc(1 / var(--viewport-scale, 0.82)));
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.frill-dialogue.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(calc(1 / var(--viewport-scale, 0.82))) translateY(6px);
+}
+
+.frill-dialogue.dialogue-fading {
+  opacity: 0 !important;
+  transform: scale(calc(1 / var(--viewport-scale, 0.82))) translateY(-4px) !important;
+  pointer-events: none;
+}
+
+.frill-dialogue #dialogue-text {
+  font-family: var(--primary-font);
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: bold;
+  color: #2D1A02;
+  text-shadow:
+    1px  1px 0 rgba(255, 255, 255, 0.9),
+   -1px -1px 0 rgba(255, 255, 255, 0.9),
+    1px -1px 0 rgba(255, 255, 255, 0.9),
+   -1px  1px 0 rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.02em;
+}
+
+/* Feed Toast Popup */
+.feed-popup {
+  position: absolute;
+  top: 70px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #3E2600;
+  background: #FFD54F;
+  border: 2px solid #FFA000;
+  padding: 6px 16px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 0 10px rgba(255, 215, 0, 0.5);
+  z-index: 35;
+  animation: nomBounce 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.feed-popup.hidden {
+  display: none;
+}
+
+@keyframes nomBounce {
+  0%   { transform: translateY(10px) scale(0.85); opacity: 0; }
+  25%  { transform: translateY(-8px) scale(1.1); opacity: 1; }
+  75%  { transform: translateY(-12px) scale(1); opacity: 1; }
+  100% { transform: translateY(-24px) scale(0.9); opacity: 0; }
+}
+
+/* ---------------- 11. Capybara Character Sprite ---------------- */
+.capybara-wrapper {
+  position: relative;
+  width: 320px;
+  height: 240px;
+  cursor: pointer;
+  z-index: 10;
+  outline: none;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.capybara-wrapper.petting-active {
+  animation: petSquishBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes petSquishBounce {
+  0%   { transform: scale(1, 1); }
+  20%  { transform: scale(1.08, 0.92) translateY(4px); }
+  50%  { transform: scale(0.95, 1.07) translateY(-8px); }
+  75%  { transform: scale(1.02, 0.98) translateY(2px); }
+  100% { transform: scale(1, 1) translateY(0); }
+}
+
+.capybara-wrapper.happy-wiggle {
+  animation: happyWiggle 0.6s ease-in-out;
+}
+
+@keyframes happyWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  20%      { transform: rotate(-3deg) scale(1.02); }
+  40%      { transform: rotate(3deg) scale(1.04); }
+  60%      { transform: rotate(-2deg) scale(1.02); }
+  80%      { transform: rotate(1deg); }
+}
+
+.capybara-wrapper.drag-hover {
+  outline: 4px solid #FFD700;
+  outline-offset: 8px;
+  border-radius: 30px;
+}
+
+.capybara-wrapper.feeding-active {
+  animation: chomp-shake 0.5s ease;
+}
+
+@keyframes chomp-shake {
+  0%   { transform: translateX(0); }
+  20%  { transform: translateX(-6px) rotate(-1deg); }
+  40%  { transform: translateX(5px) rotate(1deg); }
+  60%  { transform: translateX(-4px); }
+  80%  { transform: translateX(3px); }
+  100% { transform: translateX(0); }
+}
+
+.capybara-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#construction-hat {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  transform-origin: 215px 80px;
+}
+
+#construction-hat.hat-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+#construction-hat.hat-hidden {
+  opacity: 0;
+  transform: translateY(-20px) rotate(15deg);
+  pointer-events: none;
+}
+
+.tap-hint {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 194, 0, 0.9);
+  color: #3E2600;
+  font-weight: bold;
+  font-size: 16px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  opacity: 0.85;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.capybara-wrapper:hover .tap-hint {
+  opacity: 1;
+}
+
+.capy-nametag {
+  position: absolute;
+  bottom: 8px;
+  right: 28px;
+  background: #FFD700;
+  color: #3E2600;
+  border: 2px solid #E6A800;
+  border-radius: 10px;
+  padding: 2px 10px;
+  font-size: 16px;
+  font-weight: bold;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* Head Postures */
+#capybara-head-group {
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.head-posture-0 { transform: rotate(18deg) translateY(6px); }
+.head-posture-1 { transform: rotate(9deg) translateY(3px); }
+.head-posture-2 { transform: rotate(0deg) translateY(0px); }
+.head-posture-3 { transform: rotate(-8deg) translateY(-4px); }
+.head-posture-4 { transform: rotate(-16deg) translateY(-8px); }
+
+/* Floating Pixel Hearts (Pure SVG Pixel-Art) */
+.floating-heart {
+  animation: floatUpSway 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  pointer-events: none;
+  shape-rendering: crispEdges;
+}
+
+@keyframes floatUpSway {
+  0% {
+    transform: translateY(0) translateX(0) scale(var(--heart-scale, 1));
+    opacity: 1;
+  }
+  30% {
+    transform: translateY(-20px) translateX(var(--sway-dir, 10px)) scale(calc(var(--heart-scale, 1) * 1.05));
+    opacity: 0.95;
+  }
+  60% {
+    transform: translateY(-45px) translateX(calc(var(--sway-dir, 10px) * -0.7)) scale(calc(var(--heart-scale, 1) * 1.15));
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-75px) translateX(var(--sway-dir, 8px)) scale(calc(var(--heart-scale, 1) * 1.25));
+    opacity: 0;
+  }
+}
+
+/* ---------------- 12. Treats Dock ---------------- */
+.feed-dock {
+  position: absolute;
+  bottom: 14px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  padding: 8px 14px;
+  border-radius: 18px;
+  border: 2px solid #FFE082;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  z-index: 15;
+}
+
+.dock-label {
+  font-size: 16px;
+  font-weight: bold;
+  color: #3E2600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.dock-slots {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dock-slot-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toy-doll {
+  width: 40px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
+}
+
+.toy-doll:hover {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.draggable-salad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: grab;
+  touch-action: none;
+  padding: 4px;
+  border-radius: 14px;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+
+.draggable-salad.salad-flying {
+  animation: saladFlyToCapy 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
+  pointer-events: none;
+}
+
+@keyframes saladFlyToCapy {
+  0%   { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+  70%  { transform: translate(var(--fly-x, -100px), var(--fly-y, -150px)) scale(0.5) rotate(-20deg); opacity: 0.9; }
+  100% { transform: translate(var(--fly-x, -100px), var(--fly-y, -150px)) scale(0) rotate(-30deg); opacity: 0; }
+}
+
+.draggable-salad:hover {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.draggable-salad:active,
+.draggable-salad.is-dragging {
+  cursor: grabbing;
+  opacity: 0.85;
+}
+
+.cabbage-sandwich {
+  width: 60px;
+  height: 48px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.15));
+}
+
+.cabbage-sandwich svg {
+  display: block;
+}
+
+.salad-caption {
+  font-size: 16px;
+  font-weight: bold;
+  color: #3E2600;
+  margin-top: 2px;
+}
+
+.small-sun-svg-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: sun-spin 14s linear infinite;
+}
+
+/* ---------------- 13. Tooltips ---------------- */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: rgba(45, 26, 2, 0.95);
+  color: #FFFFFF;
+  font-family: var(--primary-font);
+  font-size: 16px;
+  font-weight: normal;
+  letter-spacing: 0.02em;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #FFD700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 100;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+[data-tooltip]:hover::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.top-bar [data-tooltip]::after {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+
+/* ---------------- 14. Modals & Farewell (Clean text, no blur) ---------------- */
+.farewell-message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  font-size: 48px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  color: #FFFFFF;
+  text-shadow:
+    -2px -2px 0 #3E2600,
+     2px -2px 0 #3E2600,
+    -2px  2px 0 #3E2600,
+     2px  2px 0 #3E2600,
+     0    4px 0 #3E2600,
+     0    0 20px rgba(255, 215, 0, 0.85);
+  z-index: 1000;
+  animation: farewellFadeIn 1.5s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes farewellFadeIn {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+  50%  { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(43, 31, 22, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 500;
+  transition: opacity 0.3s ease;
+}
+
+.modal-card {
+  background: #FFFFFF;
+  border: 3px solid #FFD700;
+  border-radius: 18px;
+  box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.3), 0 12px 36px rgba(0, 0, 0, 0.2);
+  padding: 24px;
+  max-width: 420px;
+  width: 90%;
+  text-align: center;
+  animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modalPop {
+  0%   { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.modal-title {
+  font-size: 32px;
+  font-weight: bold;
+  color: #3E2600;
+  margin-bottom: 12px;
+  text-shadow: none !important;
+}
+
+.modal-card p {
+  font-size: 16px;
+  line-height: 1.45;
+  color: #3E2600;
+  margin-bottom: 20px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 10px 16px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 24px;
+  text-shadow: none !important;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.primary-btn {
+  background: #FFD700;
+  color: #3E2600;
+  border: 2px solid #E6A800;
+  box-shadow: 0 3px 0 #A07000;
+}
+
+.primary-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #A07000;
+}
+
+.secondary-btn {
+  background: #FFFFFF;
+  color: #3E2600;
+  border: 2px solid #FFD700;
+}
+
+.secondary-btn:hover {
+  background: #FFFDE7;
+}
+
+.danger-btn {
+  background: #FFCDD2;
+  color: #8A1010;
+  border: 2px solid #EF9A9A;
+  box-shadow: 0 3px 0 #D32F2F;
+}
+
+.danger-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #D32F2F;
+}
+
+/* ---------------- 15. Scrapbook Overlay ---------------- */
+.scrapbook-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(43, 31, 22, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 700;
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+
+.scrapbook-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scrapbook-paper {
+  position: relative;
+  width: 90%;
+  height: 88%;
+  background-color: #FFFEF9;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    #E1E8ED 28px
+  );
+  border-radius: 14px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35), 0 0 0 2px #EFEBE0;
+  overflow: hidden;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.spiral-binding {
+  position: absolute;
+  top: 15px;
+  bottom: 15px;
+  left: 18px;
+  width: 14px;
+  background-image: radial-gradient(circle, #546E7A 4px, transparent 5px);
+  background-size: 14px 28px;
+  background-repeat: repeat-y;
+  z-index: 2;
+}
+
+.paper-margin-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 60px;
+  width: 2px;
+  background: #EF5350;
+  opacity: 0.65;
+  z-index: 2;
+}
+
+.scrapbook-header {
+  margin-left: 55px;
+  font-size: 32px;
+  font-weight: bold;
+  color: #5D4037 !important;
+  text-shadow: none !important;
+  letter-spacing: 0.04em;
+  z-index: 3;
+}
+
+.scrapbook-stickers-container {
+  position: relative;
+  flex: 1;
+  margin-left: 45px;
+  width: calc(100% - 45px);
+  overflow: hidden;
+}
+
+.capy-sticker {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22));
+  transform-origin: center;
+  animation: stickerSlap 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes stickerSlap {
+  0% {
+    transform: scale(1.6) rotate(var(--rot, 0deg));
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.92) rotate(var(--rot, 0deg));
+    opacity: 1;
+  }
+  100% {
+    transform: scale(var(--scale, 1)) rotate(var(--rot, 0deg));
+    opacity: 1;
+  }
+}
+
+/* ---------------- 16. Scene 1 & 2 Refinements (Quiet Transition) ---------------- */
+#game-container.scene-1 {
+  /* Default Riverbank scene */
+}
+
+#game-container.scene-2 {
+  background: radial-gradient(
+    ellipse 75% 65% at 50% 50%,
+    #FFFFFF 0%,
+    #F8F8FF 60%,
+    #F0F4F8 100%
+  ) !important;
+}
+
+.scene-2 .cloud-1 {
+  width: 90px;
+  opacity: 1 !important;
+  transform: scale(1.2) translateX(10px);
+}
+
+.scene-2 .cloud-2 {
+  width: 80px;
+  opacity: 1 !important;
+  transform: scale(1.15) translateX(25px);
+}
+
+/* Utilities */
+.hidden {
+  display: none !important;
+}
